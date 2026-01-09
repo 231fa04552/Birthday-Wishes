@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise 🎂✨</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ================= BODY ================= */
+body {
+  height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #2b2b2b, #000000);
+  font-family: 'Poppins', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #f5e6c8;
+}
+
+/* ================= CANVAS ================= */
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ================= CONTAINER ================= */
+.container {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 20px;
+}
+
+/* ================= BUTTON ================= */
+.btn {
+  padding: 18px 40px;
+  font-size: 20px;
+  border: none;
+  border-radius: 50px;
+  background: linear-gradient(45deg, #d4af37, #ffcc33);
+  color: #000;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(255, 215, 0, 0.6);
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.btn:hover {
+  transform: scale(1.1) translateY(-5px);
+  box-shadow: 0 18px 45px rgba(255, 215, 0, 0.85);
+}
+
+/* ================= CARD ================= */
+.card {
+  display: none;
+  background: linear-gradient(145deg, #ffffff, #f7f1e3);
+  color: #333;
+  padding: 40px;
+  border-radius: 25px;
+  max-width: 650px;
+  width: 90%;
+  margin: 0 auto;
+  animation: fadeIn 1.5s ease;
+  box-shadow: 0 0 60px rgba(212, 175, 55, 0.5);
+}
+
+h1 {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(35px, 8vw, 52px);
+  color: #d4af37;
+  margin-bottom: 15px;
+}
+
+p {
+  font-size: 19px;
+  line-height: 1.8;
+  margin: 15px 0;
+}
+
+.footer {
+  margin-top: 25px;
+  font-weight: 600;
+  color: #b8962e;
+  font-size: 20px;
+}
+
+/* ================= ANIMATIONS ================= */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Floating Emojis */
+.floating-item {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes fall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+  <button id="startBtn" class="btn" onclick="startSurprise()">
+    ✨ Open Your Birthday Surprise 🎁
+  </button>
+
+  <div class="card" id="card">
+    <h1 id="title"></h1>
+    <p id="wish"></p>
+    <div class="footer" id="footer"></div>
+  </div>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const wishingEmojis = ["🎈","🎊","🎁","✨","🥳","🧁","🎉","🌟","🥂","❤️"];
+let started = false;
+let emojiInterval = null;
+
+/* ================= TYPE EFFECT ================= */
+function typeText(el, text, speed, cb) {
+  el.innerHTML = "";
+  let i = 0;
+  const timer = setInterval(() => {
+    el.innerHTML += text.charAt(i++);
+    if (i === text.length) {
+      clearInterval(timer);
+      if (cb) cb();
+    }
+  }, speed);
+}
+
+/* ================= START ================= */
+function startSurprise() {
+  if (started) return;
+  started = true;
+
+  document.getElementById("startBtn").style.display = "none";
+  document.getElementById("card").style.display = "block";
+
+  const title = "Happy Birthday 🎂 Ra Kitty ga 💖✨";
+  const wish =
+    "Wish you many more Happy returns of the day, 🌸 May your days always be filled with endless smiles, grand success, and magical joy! 🎊🎈🍰";
+  const footer = "With all my love 💕 — Your Brother 🥳";
+
+  typeText(document.getElementById("title"), title, 50, () => {
+    typeText(document.getElementById("wish"), wish, 35, () => {
+      typeText(document.getElementById("footer"), footer, 45);
+    });
+  });
+
+  emojiInterval = setInterval(spawnEmoji, 400);
+  fireworksActive = true;
+}
+
+/* ================= FLOATING EMOJIS ================= */
+function spawnEmoji() {
+  const e = document.createElement("div");
+  e.className = "floating-item";
+  e.innerText = wishingEmojis[Math.floor(Math.random() * wishingEmojis.length)];
+  e.style.left = Math.random() * 100 + "vw";
+  e.style.top = "-5vh";
+  e.style.fontSize = Math.random() * 20 + 20 + "px";
+  e.style.animation = `fall ${Math.random() * 3 + 4}s linear forwards`;
+  document.body.appendChild(e);
+  setTimeout(() => e.remove(), 7000);
+}
+
+/* ================= FIREWORKS ================= */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+let fireworks = [];
+let fireworksActive = false;
+
+function resize() {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+}
+window.onresize = resize;
+resize();
+
+function Firework() {
+  this.x = Math.random() * canvas.width;
+  this.y = canvas.height;
+  this.color = `hsl(${Math.random() * 360},100%,60%)`;
+  this.targetY = Math.random() * (canvas.height / 2.5);
+  this.speed = Math.random() * 3 + 4;
+  this.exploded = false;
+  this.particles = [];
+}
+
+Firework.prototype.update = function () {
+  if (!this.exploded) {
+    this.y -= this.speed;
+    if (this.y <= this.targetY) {
+      this.exploded = true;
+      for (let i = 0; i < 40; i++) {
+        this.particles.push({
+          x: this.x,
+          y: this.y,
+          dx: (Math.random() - 0.5) * 8,
+          dy: (Math.random() - 0.5) * 8,
+          life: 60 + Math.random() * 20
+        });
+      }
+    }
+  } else {
+    this.particles.forEach(p => {
+      p.x += p.dx;
+      p.y += p.dy;
+      p.dy += 0.1;
+      p.life--;
+    });
+  }
+};
+
+Firework.prototype.draw = function () {
+  ctx.fillStyle = this.color;
+  if (!this.exploded) {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    this.particles.forEach(p => {
+      if (p.life > 0) {
+        ctx.globalAlpha = p.life / 80;
+        ctx.fillRect(p.x, p.y, 3, 3);
+      }
+    });
+    ctx.globalAlpha = 1;
+  }
+};
+
+function animate() {
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if (fireworksActive && Math.random() < 0.07) {
+    fireworks.push(new Firework());
+  }
+
+  fireworks.forEach((f, i) => {
+    f.update();
+    f.draw();
+    if (f.exploded && f.particles.every(p => p.life <= 0)) {
+      fireworks.splice(i, 1);
+    }
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
